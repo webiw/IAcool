@@ -1644,3 +1644,145 @@
         margin-left: 0;
       }
     }
+
+    /* ===== Image viewer (site.js) ===== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 16px;
+      border: 0;
+      background: rgba(4, 48, 86, 0.95);
+      color: #ffffff;
+    }
+
+    .lightbox[open] {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) 64px;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 12px 16px;
+      align-items: center;
+    }
+
+    .lightbox-open {
+      overflow: hidden;
+    }
+
+    .lightbox-stage {
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .lightbox-stage img {
+      flex: none;
+      margin: auto;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 6px;
+      cursor: zoom-in;
+    }
+
+    .lightbox-stage.is-zoomed img {
+      max-width: none;
+      max-height: none;
+      cursor: zoom-out;
+    }
+
+    .lightbox-caption {
+      grid-column: 2;
+      grid-row: 2;
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .lightbox-btn {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .lightbox-btn:hover {
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    .lightbox-btn:focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 3px;
+    }
+
+    .lightbox-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .lightbox-prev {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+    }
+
+    .lightbox-next {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .lightbox {
+        padding: 12px;
+      }
+
+      .lightbox[open] {
+        grid-template-columns: 48px minmax(0, 1fr) 48px;
+        gap: 12px;
+      }
+
+      .lightbox-stage {
+        grid-column: 1 / -1;
+      }
+
+      .lightbox-prev,
+      .lightbox-next {
+        grid-row: 2;
+      }
+
+      .lightbox-caption {
+        font-size: 0.85rem;
+      }
+
+      .lightbox-close {
+        top: 12px;
+        right: 12px;
+      }
+    }

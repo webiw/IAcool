@@ -79,9 +79,102 @@
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initNewsletterForms);
-  } else {
+  // Image viewer: opens the .image-link files in a dialog with arrows.
+  // Without JavaScript or <dialog> support, the links still open the file.
+  function initLightbox() {
+    var links = Array.prototype.slice.call(document.querySelectorAll(".image-strip .image-link"));
+    if (!links.length || typeof HTMLDialogElement !== "function") return;
+
+    var chevron = function (d) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"></path></svg>';
+    };
+    var box = document.createElement("dialog");
+    box.className = "lightbox";
+    box.setAttribute("aria-label", "Images en grand");
+    box.innerHTML =
+      '<button type="button" class="lightbox-btn lightbox-prev" aria-label="Image précédente">' + chevron("M15 5l-7 7 7 7") + "</button>" +
+      '<div class="lightbox-stage"><img alt=""></div>' +
+      '<button type="button" class="lightbox-btn lightbox-next" aria-label="Image suivante">' + chevron("M9 5l7 7-7 7") + "</button>" +
+      '<p class="lightbox-caption" aria-live="polite"></p>' +
+      '<button type="button" class="lightbox-btn lightbox-close" aria-label="Fermer">' + chevron("M6 6l12 12M18 6L6 18") + "</button>";
+    document.body.appendChild(box);
+
+    var stage = box.querySelector(".lightbox-stage");
+    var img = stage.querySelector("img");
+    var caption = box.querySelector(".lightbox-caption");
+    var index = 0;
+    var touch = null;
+
+    function show(i) {
+      index = (i + links.length) % links.length;
+      var link = links[index];
+      var figure = link.closest("figure");
+      var text = figure && figure.querySelector("figcaption");
+      stage.classList.remove("is-zoomed");
+      stage.scrollTo(0, 0);
+      img.src = link.href;
+      img.alt = link.querySelector("img").alt;
+      caption.textContent = (index + 1) + " / " + links.length + (text ? " · " + text.textContent.trim() : "");
+    }
+
+    links.forEach(function (link, i) {
+      link.addEventListener("click", function (event) {
+        // Keep the browser shortcuts for opening a link in a new tab.
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(i);
+        box.showModal();
+        document.documentElement.classList.add("lightbox-open");
+      });
+    });
+
+    box.querySelector(".lightbox-prev").addEventListener("click", function () { show(index - 1); });
+    box.querySelector(".lightbox-next").addEventListener("click", function () { show(index + 1); });
+    box.querySelector(".lightbox-close").addEventListener("click", function () { box.close(); });
+    box.addEventListener("close", function () {
+      document.documentElement.classList.remove("lightbox-open");
+    });
+    box.addEventListener("click", function (event) {
+      if (event.target === box || event.target === stage) box.close();
+    });
+    box.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowLeft") { event.preventDefault(); show(index - 1); }
+      if (event.key === "ArrowRight") { event.preventDefault(); show(index + 1); }
+    });
+
+    // Click or tap: switch between "fit to screen" and full size, around the clicked point.
+    img.addEventListener("click", function (event) {
+      var rect = img.getBoundingClientRect();
+      var x = (event.clientX - rect.left) / rect.width;
+      var y = (event.clientY - rect.top) / rect.height;
+      if (stage.classList.toggle("is-zoomed")) {
+        stage.scrollTo(x * img.offsetWidth - stage.clientWidth / 2, y * img.offsetHeight - stage.clientHeight / 2);
+      }
+    });
+
+    // Swipe between images while the image fits the screen.
+    stage.addEventListener("touchstart", function (event) {
+      touch = event.touches.length === 1 && !stage.classList.contains("is-zoomed")
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+        : null;
+    }, { passive: true });
+    stage.addEventListener("touchend", function (event) {
+      if (!touch) return;
+      var dx = event.changedTouches[0].clientX - touch.x;
+      var dy = event.changedTouches[0].clientY - touch.y;
+      touch = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+    });
+  }
+
+  function init() {
     initNewsletterForms();
+    initLightbox();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
 })();
